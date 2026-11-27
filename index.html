@@ -1101,6 +1101,9 @@ addEventListener('load', () => document.querySelectorAll('.hero .fade-in').forEa
     click() { blip(660, .05, .09, 'triangle'); },
     sonar() { blip(1180, .06, 1.1, 'sine', true, 0, 1050); },                               // click to ping
     echo(icon) { blip({ cube: 1760, imager: 1568, radio: 1976, dish: 1318 }[icon] || 1760, .035, .3, 'sine', true); },   // a satellite answering
+    morse(d) { if (!on) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 700;   // a steady radio tone for the Morse logo
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.035, t + .01); g.gain.setValueAtTime(.035, t + d - .015); g.gain.linearRampToValueAtTime(0, t + d);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + d + .02); },
     star() { [1568, 1976, 2637].forEach((f, i) => blip(f, .04, .5, 'sine', true, i * .07)); },   // caught a shooting star
   };
 
@@ -1440,6 +1443,65 @@ addEventListener('load', () => document.querySelectorAll('.hero .fade-in').forEa
 })();
 </script>
 <!-- ===== end extras ===== -->
+<!-- ===== Morse heartbeat: the dot in TK.SH quietly blinks TILAK in Morse; hover the logo to read it ===== -->
+<style>
+  .nav-logo { position: relative; }
+  .nav-logo .mx { display: inline-block; transition: opacity .06s, text-shadow .06s, color .06s; }
+  .nav-logo .mx.tx { opacity: .25; }                                     /* dim between signals while transmitting */
+  .nav-logo .mx.tx.lit { opacity: 1; color: #fff; text-shadow: 0 0 6px var(--accent), 0 0 14px var(--accent); }
+  .mx-tip { position: absolute; left: 0; top: calc(100% + 14px); display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; width: max-content;
+            background: rgba(13,17,32,.95); border: 1px solid rgba(61,255,196,.3); font-family: 'DM Mono', monospace; font-weight: 400; letter-spacing: 0;
+            opacity: 0; transform: translateY(-4px); transition: opacity .25s, transform .25s; pointer-events: none; z-index: 5; }
+  .nav-logo:hover .mx-tip, .nav-logo:focus-visible .mx-tip { opacity: 1; transform: none; }
+  .mx-tip small { font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .mx-row { display: flex; gap: 14px; }
+  .mx-row span { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); transition: color .15s; }
+  .mx-row b { font-size: 13px; font-weight: 500; color: var(--text2); transition: color .15s, text-shadow .15s; }
+  .mx-row i { font-style: normal; font-size: 11px; letter-spacing: .12em; }
+  .mx-row span.on, .mx-row span.on b { color: var(--accent); text-shadow: 0 0 8px rgba(61,255,196,.6); }
+</style>
+<script>
+(() => {
+  const logo = document.querySelector('.nav-logo');
+  if (!logo || !logo.textContent.includes('.')) return;
+  const WORD = 'TILAK', CODE = { T: '-', I: '..', L: '.-..', A: '.-', K: '-.-' };
+  logo.innerHTML = logo.textContent.replace('.', '<span class="mx">.</span>') +
+    `<span class="mx-tip" aria-hidden="true"><small>// transmitting</small><span class="mx-row">${[...WORD].map(c => `<span><b>${c}</b><i>${CODE[c].replace(/-/g, '–').replace(/\./g, '·')}</i></span>`).join('')}</span></span>`;
+  logo.setAttribute('aria-label', 'TK.SH, home. The dot blinks TILAK in Morse code.');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const dot = logo.querySelector('.mx'), cells = logo.querySelectorAll('.mx-row > span');
+  const U = 170;                                                     // one Morse unit in ms
+  let hovering = false;
+  logo.addEventListener('mouseenter', () => hovering = true); logo.addEventListener('mouseleave', () => hovering = false);
+  logo.addEventListener('focus', () => hovering = true); logo.addEventListener('blur', () => hovering = false);
+
+  // the whole word as [on?, units, letter index]: dot 1, dash 3, gap inside a letter 1, between letters 3
+  const steps = [];
+  [...WORD].forEach((c, li) => {
+    [...CODE[c]].forEach((s, si) => { steps.push([true, s === '.' ? 1 : 3, li]); if (si < CODE[c].length - 1) steps.push([false, 1, li]); });
+    if (li < WORD.length - 1) steps.push([false, 3, li]);
+  });
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  (async function loop() {
+    await sleep(4000);
+    for (;;) {
+      if (!document.hidden) {
+        dot.classList.add('tx');
+        for (const [on, units, li] of steps) {
+          cells.forEach((el, i) => el.classList.toggle('on', i === li));
+          dot.classList.toggle('lit', on);
+          if (on && hovering && window.SatSound && SatSound.morse) SatSound.morse(units * U / 1000);   // you can hear it too, while hovering with sound on
+          await sleep(units * U);
+        }
+        dot.classList.remove('lit', 'tx'); cells.forEach(el => el.classList.remove('on'));
+      }
+      await sleep(hovering ? 1400 : 7000);                            // quiet heartbeat: repeat sooner while someone is reading it
+    }
+  })();
+})();
+</script>
+<!-- ===== end morse ===== -->
 
 </body>
 </html>
