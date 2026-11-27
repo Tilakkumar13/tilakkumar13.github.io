@@ -1109,6 +1109,84 @@ addEventListener('load', () => document.querySelectorAll('.hero .fade-in').forEa
 })();
 </script>
 <!-- ===== end sound ===== -->
+<!-- ===== Cursor trail: a comet tail attached to the cursor dot, with a little stardust (mouse only) ===== -->
+<canvas id="cursor-trail" aria-hidden="true" style="position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:9998;pointer-events:none;"></canvas>
+<script>
+(() => {
+  const cv = document.getElementById('cursor-trail');
+  if (!matchMedia('(pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) { cv.remove(); return; }
+  const ctx = cv.getContext('2d');
+  const LIFE = 420;                      // ms a point of the tail lives; the tail shrinks back into the dot when the mouse stops
+  const JUMP = 160;                      // px between frames that counts as a jump: start a fresh tail instead of drawing a line across
+  const pts = [], dust = [];
+  let dpr = 1, mx = null, my = null;
+  function size() { dpr = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  size(); addEventListener('resize', size);
+
+  // same coordinates the cursor dot uses
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+  const reset = () => { pts.length = 0; mx = my = null; };
+  document.documentElement.addEventListener('mouseleave', reset);
+  addEventListener('blur', reset);
+  document.addEventListener('visibilitychange', reset);
+
+  // One continuous ribbon: a Catmull-Rom curve through the points, tapering to a fine tip, filled in a single pass (no joints, no beads)
+  function drawRibbon(now) {
+    const n = pts.length, P = i => pts[Math.max(0, Math.min(n - 1, i))], S = [];
+    for (let i = 0; i < n - 1; i++) {
+      const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2), steps = 5;
+      for (let s = 0; s < steps; s++) {
+        const t = s / steps, t2 = t * t, t3 = t2 * t;
+        const f = (a, b, c, d) => .5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+        S.push({ x: f(p0.x, p1.x, p2.x, p3.x), y: f(p0.y, p1.y, p2.y, p3.y), t: p1.t + (p2.t - p1.t) * t });
+      }
+    }
+    S.push(pts[n - 1]);
+    const L = [], R = [];
+    for (let i = 0; i < S.length; i++) {
+      const a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)];
+      let dx = b.x - a.x, dy = b.y - a.y; const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
+      const k = Math.max(0, 1 - (now - S[i].t) / LIFE), half = (.2 + k * k * 2.6) / 2 * Math.min(1, i / 3 + .2);
+      L.push([S[i].x - dy * half, S[i].y + dx * half]); R.push([S[i].x + dy * half, S[i].y - dx * half]);
+    }
+    const tail = S[0], head = S[S.length - 1];
+    const g = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
+    g.addColorStop(0, 'rgba(61,255,196,0)'); g.addColorStop(.6, 'rgba(61,255,196,.35)'); g.addColorStop(1, 'rgba(61,255,196,.85)');
+    ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]);
+    for (let i = 1; i < L.length; i++) ctx.lineTo(L[i][0], L[i][1]);
+    for (let i = R.length - 1; i >= 0; i--) ctx.lineTo(R[i][0], R[i][1]);
+    ctx.closePath();
+    ctx.shadowColor = 'rgba(61,255,196,.6)'; ctx.shadowBlur = 8;
+    ctx.fillStyle = g; ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  (function draw() {
+    const now = performance.now();
+    if (mx !== null) {                   // sample the cursor every frame, so the tail always ends exactly at the dot
+      const last = pts[pts.length - 1];
+      if (!last || last.x !== mx || last.y !== my) {
+        const d = last ? Math.hypot(mx - last.x, my - last.y) : 0;
+        if (d > JUMP) pts.length = 0;
+        else if (d > 18 && Math.random() < .45) dust.push({ x: mx, y: my, vx: (Math.random() - .5) * .6, vy: (Math.random() - .5) * .6 + .15, t: now, r: Math.random() * 1.2 + .4 });
+        pts.push({ x: mx, y: my, t: now });
+      }
+    }
+    while (pts.length && now - pts[0].t > LIFE) pts.shift();
+    while (dust.length && now - dust[0].t > 900) dust.shift();
+
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    if (pts.length > 1) drawRibbon(now);
+    for (const d of dust) {
+      const age = (now - d.t) / 900; d.x += d.vx; d.y += d.vy;
+      ctx.fillStyle = `rgba(${age < .3 ? '255,255,255' : '61,255,196'},${((1 - age) * .7).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  })();
+})();
+</script>
+<!-- ===== end cursor trail ===== -->
 
 </body>
 </html>
