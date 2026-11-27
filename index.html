@@ -1254,22 +1254,26 @@ addEventListener('load', () => document.querySelectorAll('.hero .fade-in').forEa
     requestAnimationFrame(() => tip.classList.add('on'));
     clearTimeout(tipTimer); tipTimer = setTimeout(() => tip.classList.remove('on'), 6000);
   }
+  function meteor(delay = 0) {                                       // each one a little different: size, speed, warmth
+    const right = Math.random() < .5, a = .3 + Math.random() * .3, big = Math.random() < .35;
+    const x0 = right ? W * (.02 + Math.random() * .5) : W * (.48 + Math.random() * .5), y0 = 70 + Math.random() * H * .4;
+    meteors.push({ x0, y0, dx: (right ? 1 : -1) * Math.cos(a), dy: Math.sin(a), dist: Math.max(260, W * (big ? .45 : .3)), t0: performance.now() + delay,
+                   dur: big ? 1900 + Math.random() * 600 : 1300 + Math.random() * 500, w: big ? 1.8 : 1.1, L: big ? 170 : 100, warm: Math.random() < .5 });
+  }
   function spawnMeteor() {
     if (!document.hidden) {
-      const right = Math.random() < .5, a = .35 + Math.random() * .25;     // a shallow dive, heading left or right
-      const dist = Math.max(320, W * .45);
-      const x0 = right ? W * (.05 + Math.random() * .45) : W * (.5 + Math.random() * .45), y0 = 90 + Math.random() * H * .3;
-      meteors.push({ x0, y0, dx: (right ? 1 : -1) * Math.cos(a), dy: Math.sin(a), dist, t0: performance.now(), dur: 1700 });
+      if (Math.random() < .2) { const n = 2 + (Math.random() < .4); for (let i = 0; i < n; i++) meteor(i * (250 + Math.random() * 400)); }   // a small shower now and then
+      else meteor();
     }
-    setTimeout(spawnMeteor, 14000 + Math.random() * 12000);
+    setTimeout(spawnMeteor, 5000 + Math.random() * 6000);
   }
-  setTimeout(spawnMeteor, 7000);
-  const head = (m, now) => { const p = (now - m.t0) / m.dur, d = m.dist * p; return [m.x0 + m.dx * d, m.y0 + m.dy * d, p]; };
+  setTimeout(spawnMeteor, 3000);
+  const head = (m, now) => { const p = Math.max(0, (now - m.t0) / m.dur), d = m.dist * p; return [m.x0 + m.dx * d, m.y0 + m.dy * d, p]; };
   function hitMeteor(x, y, now) {
     for (let i = meteors.length - 1; i >= 0; i--) {
       const m = meteors[i], [hx, hy] = head(m, now);
-      const tx = hx - m.dx * 150, ty = hy - m.dy * 150;          // distance to the glowing tail, not just the head
-      const L = 150, u = Math.max(0, Math.min(1, ((x - tx) * m.dx + (y - ty) * m.dy) / L));
+      const tx = hx - m.dx * m.L, ty = hy - m.dy * m.L;          // distance to the glowing tail, not just the head
+      const L = m.L, u = Math.max(0, Math.min(1, ((x - tx) * m.dx + (y - ty) * m.dy) / L));
       if (Math.hypot(x - (tx + m.dx * L * u), y - (ty + m.dy * L * u)) < 48) {
         meteors.splice(i, 1);
         for (let k = 0; k < 22; k++) { const a = Math.random() * 6.28, s = 1 + Math.random() * 3; sparks.push({ x: hx, y: hy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: now, life: 600 + Math.random() * 500 }); }
@@ -1308,13 +1312,16 @@ addEventListener('load', () => document.querySelectorAll('.hero .fade-in').forEa
     for (let i = meteors.length - 1; i >= 0; i--) {
       const m = meteors[i], [hx, hy, p] = head(m, now);
       if (p >= 1) { meteors.splice(i, 1); continue; }
-      const a = Math.min(1, p * 6, (1 - p) * 4), L = 150 * Math.min(1, p * 3);
+      if (now < m.t0) continue;
+      const a = Math.min(1, p * 5, (1 - p) * 3) * (m.w > 1.5 ? 1 : .75), L = m.L * Math.min(1, p * 3);
       const g = ctx.createLinearGradient(hx, hy, hx - m.dx * L, hy - m.dy * L);
-      g.addColorStop(0, `rgba(255,255,255,${.9 * a})`); g.addColorStop(.3, `rgba(180,255,235,${.4 * a})`); g.addColorStop(1, 'rgba(61,255,196,0)');
-      ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+      g.addColorStop(0, `rgba(255,255,255,${.9 * a})`);
+      g.addColorStop(.3, m.warm ? `rgba(255,226,180,${.4 * a})` : `rgba(180,255,235,${.4 * a})`);     // some warm gold, some mint
+      g.addColorStop(1, m.warm ? 'rgba(255,190,120,0)' : 'rgba(61,255,196,0)');
+      ctx.strokeStyle = g; ctx.lineWidth = m.w; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - m.dx * L, hy - m.dy * L); ctx.stroke();
-      const hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, 7); hg.addColorStop(0, `rgba(255,255,255,${a})`); hg.addColorStop(1, 'rgba(61,255,196,0)');
-      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hx, hy, 7, 0, 7); ctx.fill();
+      const hr = m.w * 4.5, hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, hr); hg.addColorStop(0, `rgba(255,255,255,${a})`); hg.addColorStop(1, m.warm ? 'rgba(255,200,140,0)' : 'rgba(61,255,196,0)');
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hx, hy, hr, 0, 7); ctx.fill();
     }
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i], q = (now - s.t) / s.life;
