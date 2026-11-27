@@ -275,7 +275,10 @@
     <li><a href="#education">Education</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
-  <div class="nav-status"><div class="status-dot"></div>Open to internships</div>
+  <div class="nav-right">
+    <button class="snd-toggle" id="snd" type="button" aria-pressed="false" aria-label="Turn sound on or off"><span class="snd-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-label">Play sound</span></button>
+    <div class="nav-status"><div class="status-dot"></div>Open to internships</div>
+  </div>
 </nav>
 
 <section class="hero" id="top">
@@ -870,7 +873,7 @@ addEventListener('load', () => document.querySelectorAll('.hero .fade-in').forEa
     if (r.left < 8) b.style.marginLeft = (8 - r.left) + 'px';
     else if (r.right > innerWidth - 8) b.style.marginLeft = (innerWidth - 8 - r.right) + 'px';
     if (r.top < TOP + 4) b.classList.add('below');
-    o.saying = true; o.el.classList.add('saying', 'pinging');
+    o.saying = true; o.el.classList.add('saying', 'pinging'); window.SatSound && SatSound.chirp(o.s.icon);
     setTimeout(() => o.el.classList.remove('pinging'), 900);
     setTimeout(() => { o.el.classList.remove('saying'); o.saying = false; }, 4200);
   }
@@ -892,7 +895,7 @@ addEventListener('load', () => document.querySelectorAll('.hero .fade-in').forEa
     await sleep(450 + Math.min(900, text.length * 6));
     m.textContent = '';
     if (reduceMotion) m.textContent = text;
-    else for (let i = 0; i < text.length; i += 2) { m.textContent = text.slice(0, i + 2); scrollDown(); await sleep(14); }
+    else for (let i = 0; i < text.length; i += 2) { m.textContent = text.slice(0, i + 2); scrollDown(); window.SatSound && SatSound.tick(); await sleep(14); }
     (links || []).forEach((l, i) => {
       const a = document.createElement('a'); a.className = 'lnk'; a.href = l.href; a.textContent = l.t;
       if (l.href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; }
@@ -924,7 +927,7 @@ addEventListener('load', () => document.querySelectorAll('.hero .fade-in').forEa
   }
   async function reply(o, r) {
     if (busy) return; busy = true;
-    chips.innerHTML = ''; youSay(r.t);
+    chips.innerHTML = ''; youSay(r.t); window.SatSound && SatSound.click();
     if (r.to) { await sleep(500); busy = false; return show(byKey(r.to), o); }
     if (r.end) { busy = false; return close(); }
     await play(o, r.go); busy = false;
@@ -933,7 +936,7 @@ addEventListener('load', () => document.querySelectorAll('.hero .fade-in').forEa
     if (busy) return; busy = true;
     open = o; o.talked = true;
     sats.forEach(x => { x.el.classList.toggle('active', x === o); x.el.classList.remove('saying'); x.saying = false; });
-    o.el.classList.remove('pinging'); void o.el.offsetWidth; o.el.classList.add('pinging');
+    o.el.classList.remove('pinging'); void o.el.offsetWidth; o.el.classList.add('pinging'); window.SatSound && SatSound.chirp(o.s.icon);
     document.getElementById('sc-icon').innerHTML = SVG[o.s.icon];
     document.getElementById('sc-name').textContent = o.s.name;
     document.getElementById('sc-id').textContent = 'Connected · ' + o.s.type;
@@ -969,6 +972,141 @@ addEventListener('load', () => document.querySelectorAll('.hero .fade-in').forEa
 })();
 </script>
 <!-- ===== end satellites ===== -->
+<!-- ===== Sound: generated live in the browser, off until the visitor turns it on ===== -->
+<style>
+  .nav-right { display: flex; align-items: center; gap: 22px; }
+  .snd-toggle { display: flex; align-items: center; gap: 8px; background: rgba(61,255,196,.06); border: 1px solid rgba(61,255,196,.55); color: var(--accent);
+                font-family: 'DM Mono', 'Courier New', monospace; font-size: 11px; padding: 6px 10px; cursor: pointer; transition: color .2s, border-color .2s; }
+  .snd-toggle[aria-pressed="false"] { animation: sndglow 2.2s ease-in-out infinite; }
+  @keyframes sndglow { 0%,100% { box-shadow: 0 0 0 0 rgba(61,255,196,0), 0 0 6px rgba(61,255,196,.25); }
+                       50% { box-shadow: 0 0 0 4px rgba(61,255,196,.12), 0 0 18px rgba(61,255,196,.55); } }
+  .snd-toggle:hover, .snd-toggle:focus-visible { background: rgba(61,255,196,.14); border-color: var(--accent); outline: none; }
+  .snd-toggle[aria-pressed="true"] { background: none; border-color: rgba(61,255,196,.35); box-shadow: 0 0 8px rgba(61,255,196,.2); }
+  .snd-bars { display: flex; align-items: flex-end; gap: 2px; height: 10px; }
+  .snd-bars i { width: 2px; height: 3px; background: currentColor; }
+  .snd-toggle[aria-pressed="true"] .snd-bars i { animation: sndbar 1.1s ease-in-out infinite; }
+  .snd-bars i:nth-child(2) { animation-delay: .2s !important } .snd-bars i:nth-child(3) { animation-delay: .4s !important } .snd-bars i:nth-child(4) { animation-delay: .1s !important }
+  @keyframes sndbar { 0%,100% { height: 3px } 50% { height: 10px } }
+  @media (prefers-reduced-motion: reduce) { .snd-toggle[aria-pressed="true"] .snd-bars i { animation: none; height: 7px; } .snd-toggle[aria-pressed="false"] { animation: none; box-shadow: 0 0 12px rgba(61,255,196,.4); } }
+  @media (pointer: fine) { body.has-cursor .snd-toggle { cursor: none; } }
+</style>
+<script>
+(() => {
+  const btn = document.getElementById('snd');
+  const label = btn.querySelector('.snd-label');
+  let ac = null, master = null, verb = null, on = false, lastTick = 0;
+
+  // A small echo, so pings and chirps sound like they come from far away
+  function makeEcho() {
+    const inp = ac.createGain(), d = ac.createDelay(1.5), fb = ac.createGain(), lp = ac.createBiquadFilter(), wet = ac.createGain();
+    d.delayTime.value = .42; fb.gain.value = .38; lp.type = 'lowpass'; lp.frequency.value = 2400; wet.gain.value = .5;
+    inp.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(master);
+    return inp;
+  }
+
+  // Ambience: slow, soft chords that drift, a low bass, and the odd high twinkle with an echo
+  const CHORDS = [
+    [110, 164.81, 196, 246.94, 261.63],   // A minor 9
+    [87.31, 220, 261.63, 329.63],         // F major 7
+    [130.81, 196, 246.94, 329.63],        // C major 7
+    [98, 146.83, 220, 246.94, 329.63],    // G 6
+  ];
+  const TWINKLE = [440, 523.25, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];   // A minor pentatonic, up high
+  let padBus = null, chordIdx = 0, chordTimer = null, twinkleTimer = null;
+  function startAmbience() {
+    padBus = ac.createBiquadFilter(); padBus.type = 'lowpass'; padBus.frequency.value = 1100; padBus.Q.value = .5;
+    const lfo = ac.createOscillator(), lfoG = ac.createGain(); lfo.frequency.value = .04; lfoG.gain.value = 350;   // the filter breathes slowly
+    lfo.connect(lfoG); lfoG.connect(padBus.frequency); lfo.start();
+    padBus.connect(master); padBus.connect(verb);
+    playChord(); playTwinkle();
+  }
+  function playChord() {
+    const t = ac.currentTime, len = 9, notes = CHORDS[chordIdx++ % CHORDS.length];
+    notes.forEach((f, i) => {
+      [-4, 4].forEach(det => {                                    // two slightly detuned voices per note: a soft, wide sound
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'triangle'; o.frequency.value = f; o.detune.value = det;
+        const peak = i === 0 ? .045 : .022;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + 3.5);
+        g.gain.setValueAtTime(peak, t + len - 1); g.gain.linearRampToValueAtTime(0, t + len + 3.5);
+        o.connect(g); g.connect(padBus); o.start(t); o.stop(t + len + 4);
+      });
+    });
+    const sub = ac.createOscillator(), sg = ac.createGain();       // a quiet bass an octave under the root
+    sub.type = 'sine'; sub.frequency.value = notes[0] / 2;
+    sg.gain.setValueAtTime(0, t); sg.gain.linearRampToValueAtTime(.07, t + 3); sg.gain.setValueAtTime(.07, t + len - 1); sg.gain.linearRampToValueAtTime(0, t + len + 3);
+    sub.connect(sg); sg.connect(master); sub.start(t); sub.stop(t + len + 3.5);
+    chordTimer = setTimeout(() => { if (on) playChord(); else chordTimer = null; }, (len - 1) * 1000);
+  }
+  function playTwinkle() {
+    if (on) {
+      const f = TWINKLE[Math.floor(Math.random() * TWINKLE.length)];
+      blip(f, .03, 1.4, 'sine', true);
+      if (Math.random() < .35) blip(f * 1.5, .018, 1.2, 'sine', true, .32);      // sometimes a second note answers
+    }
+    twinkleTimer = setTimeout(playTwinkle, 2500 + Math.random() * 4500);
+  }
+
+  // one short tone with a quick attack and a soft tail
+  function blip(freq, vol, dur, type = 'sine', echo = false, when = 0, glideTo = null) {
+    if (!on) return;
+    const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t + dur * .8);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(master); if (echo) g.connect(verb);
+    o.start(t); o.stop(t + dur + .05);
+  }
+  function noiseHit(vol, dur, hp = 3000, when = 0) {
+    if (!on) return;
+    const t = ac.currentTime + when, n = Math.floor(ac.sampleRate * dur), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = b; f.type = 'highpass'; f.frequency.value = hp; g.gain.value = vol;
+    s.connect(f); f.connect(g); g.connect(master); s.start(t);
+  }
+
+  // each satellite has its own voice
+  const VOICES = {
+    cube:   () => { blip(880, .08, .12, 'sine', true); blip(1320, .08, .16, 'sine', true, .1); },                       // TK-1: cheerful two-note beep
+    imager: () => { noiseHit(.12, .05, 4000); noiseHit(.09, .04, 3000, .07); blip(1568, .05, .25, 'sine', true, .14); },  // EO-2: camera shutter, then a beep
+    radio:  () => { [440, 523.3, 659.3, 880].forEach((f, i) => blip(f, .06, .14, 'square', i === 3, i * .11));            // WAVE-3: a tiny four-note beat
+                    [0, .22].forEach(w => blip(120, .18, .18, 'sine', false, w, 45)); },
+    dish:   () => { blip(600, .06, .5, 'sine', true, 0, 1900); blip(1900, .03, .3, 'triangle', true, .45, 900); },           // LINK-4: modem-like sweep
+  };
+
+  window.SatSound = {
+    chirp(icon) { if (on && VOICES[icon]) VOICES[icon](); },
+    tick() { if (!on) return; const now = performance.now(); if (now - lastTick < 55) return; lastTick = now; blip(2400 + Math.random() * 300, .012, .03, 'square'); },
+    click() { blip(660, .05, .09, 'triangle'); },
+  };
+
+  function setOn(v) {
+    on = v; btn.setAttribute('aria-pressed', v); label.textContent = v ? 'Sound on' : 'Play sound';
+    try { localStorage.setItem('tk-sound', v ? '1' : '0'); } catch (e) {}
+    if (v) {
+      if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination); verb = makeEcho(); startAmbience(); }
+      ac.resume(); if (padBus && !chordTimer) playChord();
+      master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(.55, ac.currentTime, .6);   // fade in
+      setTimeout(() => window.SatSound.chirp('cube'), 400);
+    } else if (ac) {
+      master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(0, ac.currentTime, .25);
+      setTimeout(() => { if (!on) ac.suspend(); }, 1200);
+    }
+  }
+  btn.addEventListener('click', () => setOn(!on));
+  document.addEventListener('visibilitychange', () => { if (!ac || !on) return; document.hidden ? ac.suspend() : ac.resume(); });
+
+  // Remember the choice, but browsers only allow sound after a tap: start on the visitor's first interaction
+  let wanted = false; try { wanted = localStorage.getItem('tk-sound') === '1'; } catch (e) {}
+  if (wanted) {
+    label.textContent = 'Tap for sound';
+    const first = e => { if (btn.contains(e.target)) return; if (!on) setOn(true); removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true); };
+    addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
+  }
+})();
+</script>
+<!-- ===== end sound ===== -->
 
 </body>
 </html>
