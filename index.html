@@ -1502,6 +1502,135 @@ addEventListener('load', () => document.querySelectorAll('.hero .fade-in').forEa
 })();
 </script>
 <!-- ===== end morse ===== -->
+<!-- ===== Particle portrait: at rest exactly the headshot; under the cursor it breaks into dust that lifts by real depth (Depth Anything V2) ===== -->
+<style>
+  .frame-img canvas.pp { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s ease; touch-action: pan-y; filter: grayscale(.15) contrast(1.04); }   /* same grade as the photo */
+  .frame-img.pp-live canvas.pp { opacity: 1; transition: opacity .12s ease; }   /* particles only while they move; the sharp photo the rest of the time */
+</style>
+<script>
+(() => {
+  const box = document.querySelector('.frame-img'), img = box && box.querySelector('img');
+  if (!box || !img || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = document.createElement('canvas'); cv.className = 'pp'; cv.setAttribute('aria-hidden', 'true');
+  const gl = cv.getContext('webgl', { antialias: false }); if (!gl) return;
+  img.after(cv);
+
+  // Quality per device: phones and small or older machines get fewer particles; if a device still can't keep up, it steps down on its own
+  const phone = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600;
+  const weak = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 8) <= 4;
+  const LEVELS = [360, 260, 180];
+  let level = phone ? 2 : weak ? 1 : 0;
+  const DEPTH = 0.5, TRAIL = phone ? 10 : 16, DPR = Math.min(devicePixelRatio || 1, phone ? 1.5 : 2);
+  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  Promise.all([load(img.currentSrc || img.src), load('tilak-depth.png')]).then(([photo, depth]) => start(photo, depth)).catch(() => cv.remove());
+
+  function grid(photo, depth, S) {
+    const read = im => { const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.drawImage(im, 0, 0, S, S); return x.getImageData(0, 0, S, S).data; };
+    const P = read(photo), D = read(depth), N = S * S;
+    const pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+    for (let j = 0, n = 0; j < S; j++) for (let i = 0; i < S; i++, n++) {
+      const k = n * 4;
+      pos[n * 3] = (i + .5) / S * 2 - 1; pos[n * 3 + 1] = 1 - (j + .5) / S * 2; pos[n * 3 + 2] = D[k] / 255 * DEPTH;
+      col[n * 3] = P[k] / 255; col[n * 3 + 1] = P[k + 1] / 255; col[n * 3 + 2] = P[k + 2] / 255;
+    }
+    return { N, pos, col };
+  }
+
+  function start(photo, depth) {
+    // Everything moves on the graphics card. Each particle works out its own offset from the cursor's recent path:
+    // a trail point pushes grains away as it appears, and its push fades slowly, so the dust drifts home without springs or wobble.
+    const vs = `
+      attribute vec3 aPos, aCol;
+      uniform vec3 uTrail[${TRAIL}];          // x, y, age in seconds
+      uniform float uSize, uIntro;
+      varying vec3 vCol; varying float vHot;
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      void main() {
+        float r1 = hash(aPos.xy), r2 = hash(aPos.yx + 3.7);
+        vec3 off = vec3(0.0);
+        for (int t = 0; t < ${TRAIL}; t++) {
+          vec3 tp = uTrail[t];
+          vec2 d = aPos.xy - tp.xy; float dist = length(d);
+          if (tp.z > 1.6 || dist > 0.28) continue;
+          float env = smoothstep(0.0, 0.06, tp.z) * exp(-tp.z * 2.8);         // quick out, slow home
+          float f = pow(1.0 - dist / 0.28, 1.3) * (0.02 + r1 * r1 * 0.24) * env;
+          float a = (r2 - 0.5) * 0.9; vec2 u = d / (dist + 1e-4);
+          vec2 dir = vec2(u.x * cos(a) - u.y * sin(a), u.x * sin(a) + u.y * cos(a));
+          vec3 o = vec3(dir * f, f * (0.3 + aPos.z * 1.6) * r2);
+          if (dot(o, o) > dot(off, off)) off = o;                             // the strongest push wins, so trails don't pile up
+        }
+        float intro = clamp(uIntro * 1.6 - r1 * 0.6, 0.0, 1.0); intro = 1.0 - (1.0 - intro) * (1.0 - intro) * (1.0 - intro);
+        float ia = r2 * 6.2832; off += vec3(cos(ia), sin(ia), r1 - 0.5) * (0.05 + r1 * 0.3) * (1.0 - intro);   // arrive from a soft cloud
+        vec3 p = aPos + off;
+        gl_Position = vec4(p.xy, -p.z * 0.2, 1.0);                          // flat: at rest every particle sits exactly on its pixel
+        vHot = clamp(length(off) * 9.0, 0.0, 1.0);
+        gl_PointSize = uSize * (1.0 + off.z * 1.5) * (1.0 - vHot * 0.4);
+        vCol = aCol;
+      }`;
+    const fs = `
+      precision mediump float; varying vec3 vCol; varying float vHot;
+      void main() {
+        vec2 c = gl_PointCoord - 0.5;
+        if (vHot > 0.05 && dot(c, c) > 0.25) discard;                       // square at rest (a seamless photo), round once it is dust
+        gl_FragColor = vec4(mix(vCol, vec3(0.6, 1.0, 0.88), vHot * 0.6), 1.0);
+      }`;
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { cv.remove(); return; }
+    gl.useProgram(pr);
+    const bPos = gl.createBuffer(), bCol = gl.createBuffer();
+    const attr = (b, name, data) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      const l = gl.getAttribLocation(pr, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.FLOAT, false, 0, 0); };
+    let N = 0, S = LEVELS[level];
+    function build() {                                                       // uploaded once per quality level; per frame only a few numbers change
+      S = LEVELS[level]; const g = grid(photo, depth, S); N = g.N;
+      attr(bPos, 'aPos', g.pos); attr(bCol, 'aCol', g.col);
+    }
+    const uTrail = gl.getUniformLocation(pr, 'uTrail'), uSize = gl.getUniformLocation(pr, 'uSize'), uIntro = gl.getUniformLocation(pr, 'uIntro');
+    gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
+
+    let dirty = true;
+    function size() { const r = box.getBoundingClientRect();
+      cv.width = Math.round(r.width * DPR); cv.height = Math.round(r.height * DPR); gl.viewport(0, 0, cv.width, cv.height);
+      gl.uniform1f(uSize, Math.ceil(cv.width / S) + .5); dirty = true; }
+    build(); size(); addEventListener('resize', size);
+    window.__pp = () => ({ level, S, N });                                  // for checking which quality a device got
+
+    // the cursor's path over the portrait, as timestamped points
+    const trail = [], data = new Float32Array(TRAIL * 3);
+    let lastAdd = 0;
+    box.addEventListener('pointermove', e => {
+      const r = box.getBoundingClientRect(), now = performance.now();
+      const x = ((e.clientX - r.left) / r.width - .5) * 2, y = -((e.clientY - r.top) / r.height - .5) * 2;
+      const prev = trail[trail.length - 1];
+      if (prev && now - lastAdd < 45 && Math.hypot(x - prev.x, y - prev.y) < .06) { prev.x = x; prev.y = y; prev.t = now; return; }   // move the newest point instead of adding many
+      trail.push({ x, y, t: now }); lastAdd = now; if (trail.length > TRAIL) trail.shift();
+    }, { passive: true });
+
+    let visible = true, t0 = performance.now(), shown = false;
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) dirty = true; }).observe(box);
+    let slow = 0, prev = 0;
+    (function frame(now) {
+      requestAnimationFrame(frame);
+      if (!visible || document.hidden) { prev = 0; return; }
+      while (trail.length && now - trail[0].t > 1600) trail.shift();
+      const intro = Math.min(1, (now - t0) / 1400);
+      if (!trail.length && intro >= 1 && !dirty) { if (shown) { shown = false; box.classList.remove('pp-live'); } return; }   // still: show the real photo, draw nothing
+      dirty = trail.length > 0 || intro < 1;
+      for (let i = 0; i < TRAIL; i++) { data[i * 3] = 9; data[i * 3 + 1] = 9; data[i * 3 + 2] = 99; }   // empty slots: far away and too old
+      trail.forEach((p, i) => { data[i * 3] = p.x; data[i * 3 + 1] = p.y; data[i * 3 + 2] = (now - p.t) / 1000; });
+      gl.uniform3fv(uTrail, data); gl.uniform1f(uIntro, intro);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, N);
+      if (!shown) { shown = true; box.classList.add('pp-live'); }
+      // watch the frame rate while it animates: a run of slow frames (under ~35 fps) means step down a level; at the lowest level, go back to the plain photo
+      if (prev && now - t0 > 800) { slow = (now - prev > 28) ? slow + 1 : Math.max(0, slow - 1);
+        if (slow > 20) { slow = 0; if (level < LEVELS.length - 1) { level++; build(); } else { box.classList.remove('pp-live'); visible = false; cv.remove(); } } }
+      prev = dirty ? now : 0;
+    })(t0);
+  }
+})();
+</script>
+<!-- ===== end particle portrait ===== -->
 
 </body>
 </html>
