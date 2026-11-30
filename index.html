@@ -259,6 +259,15 @@
     .edu-grid { grid-template-columns: 1fr; } .edu-card.big { grid-column: span 1; }
     .nav-status { display: none; }
   }
+
+  /* touch screens: buttons big enough for a thumb */
+  @media (pointer: coarse) {
+    .gh-link { min-height: 40px; display: inline-flex; align-items: center; }
+    .snd-toggle { min-height: 40px; }
+    #term .t-bar button { padding: 10px 4px; margin: -10px -4px; }
+    footer .term-hint.term-hint { display: inline-block; padding: 12px 0; }   /* beats the later footer style */
+    #sc-x, #sc-close { min-width: 40px; min-height: 40px; }
+  }
 </style>
 </head>
 <body>
@@ -694,6 +703,7 @@ addEventListener('load', () => document.querySelectorAll('.hero .fade-in').forEa
               background: rgba(13,17,32,.95); border: 1px solid var(--border); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
               box-shadow: 0 20px 60px rgba(0,0,0,.5); transform: translateY(12px); opacity: 0; transition: opacity .25s, transform .25s; }
   #sat-card.open { opacity: 1; transform: none; }
+  #sat-card:not(.open) { pointer-events: none; }   /* closed: invisible, so it must not catch clicks either */
   #sat-card::before { content: ''; position: absolute; left: 0; top: 0; width: 48px; height: 1px; background: var(--accent); }
   .sc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 12px; border-bottom: 1px solid var(--border); }
   .sc-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -1438,7 +1448,7 @@ addEventListener('load', () => document.querySelectorAll('.hero .fade-in').forEa
     e.preventDefault(); open();
   });
   const foot = document.querySelector('footer');                       // a quiet hint, which also works as a button on phones
-  if (foot) { const h = document.createElement('button'); h.type = 'button'; h.className = 'term-hint footer-loc'; h.innerHTML = 'press <kbd>/</kbd> for a terminal'; h.addEventListener('click', open); foot.appendChild(h); }
+  if (foot) { const h = document.createElement('button'); h.type = 'button'; h.className = 'term-hint footer-loc'; h.innerHTML = matchMedia('(pointer: coarse)').matches ? 'open the terminal' : 'press <kbd>/</kbd> for a terminal'; h.addEventListener('click', open); foot.appendChild(h); }
   window.TKTerm = { open, run };
 })();
 </script>
