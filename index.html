@@ -301,7 +301,7 @@
       <div class="hero-title-line fade-in d2">Mapping the Earth. Training the machines.</div>
       <p class="hero-desc fade-in d2">MSc student in <strong>Geospatial Technologies (Erasmus Mundus)</strong> at the University of Münster and
         student research assistant in computer vision. I build systems that connect elevation and satellite data with machine
-        learning, most recently <strong>Fallen</strong>, a live globe of space debris coming back to Earth and the people who live under its path.</p>
+        learning, most recently <strong>Fallen</strong>, a live globe of space debris coming back to Earth, and <strong>Felled</strong>, which finds tropical forest being cut down right now.</p>
       <div class="hero-cta fade-in d3">
         <a href="https://tilakkumar13.github.io/fallen/" class="btn-primary">↗ Open Fallen</a>
         <a href="#projects" class="btn-secondary">↓ View projects</a>
@@ -354,6 +354,7 @@
             <li><b>Original finding:</b> high-income countries hold 43% of recorded debris finds but only 12% of the exposure. China has 0 against ~13 expected</li>
             <li><b>10,000+ satellites</b> propagated with SGP4 in the browser on a CesiumJS globe lit by the real sun</li>
             <li><b>GHS-POP population</b> within 50 km of every path, updated automatically by GitHub Actions, with each forecast scored once the object comes down</li>
+            <li><b>Watch:</b> 31 Soviet nuclear reactors still in orbit and this week's close passes with them, plus a crowded corner of geostationary orbit, checked twice a day</li>
           </ul>
           <div class="proj-tech"><span class="tech-pill">SGP4</span><span class="tech-pill">CesiumJS</span><span class="tech-pill">GHS-POP</span><span class="tech-pill">Python</span><span class="tech-pill">GitHub Actions</span><span class="tech-pill">Statistics</span></div>
           <div class="gh-row">
@@ -364,12 +365,37 @@
       </article>
 
       <article class="proj-card featured flip fade-in">
+        <a class="shot" href="https://tilakkumar13.github.io/felled/" aria-label="Open Felled">
+          <img src="felled.jpg" alt="Felled: 368 hectares of forest cleared inside Iquiri National Forest in Brazil, with the alerts on the satellite map and a before and after view" loading="lazy">
+          <span class="badge">● Live · updated daily</span>
+        </a>
+        <div class="fbody">
+          <div class="proj-num">02</div>
+          <div class="proj-cat">Remote Sensing × GIS × Investigative Data</div>
+          <h3 class="proj-title">Felled</h3>
+          <p class="proj-desc">Where tropical forest is being cut down right now. Click anywhere on the map and Felled reads the daily
+            deforestation alerts, measures every fresh clearing at about 10 m, names the protected areas and Indigenous lands it falls in,
+            and lines it up with what journalists and NGOs are reporting about the same place.</p>
+          <ul class="points">
+            <li><b>Found in its first week:</b> 368 ha cleared inside Iquiri National Forest in Brazil in three months, visible in before and after Sentinel-2 images</li>
+            <li><b>Every clearing checked</b> against the WDPA, LandMark's Indigenous lands and the EU's 2020 forest map, with the newest cloud-free Sentinel-2 image picked automatically</li>
+            <li><b>A daily bot</b> precomputes the world's hotspots and collects investigations from 17 newsrooms and NGOs, so the site opens instantly</li>
+          </ul>
+          <div class="proj-tech"><span class="tech-pill">GLAD + RADD alerts</span><span class="tech-pill">Sentinel-2 COGs</span><span class="tech-pill">MapLibre</span><span class="tech-pill">WDPA</span><span class="tech-pill">Python</span><span class="tech-pill">GitHub Actions</span></div>
+          <div class="gh-row">
+            <a href="https://tilakkumar13.github.io/felled/" class="gh-link solid">↗ Live site</a>
+            <a href="https://github.com/Tilakkumar13/felled" class="gh-link">↗ GitHub</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="proj-card featured fade-in">
         <a class="shot" href="https://tilakkumar13.github.io/sand2planet/" aria-label="Open Sand to Planet">
           <img src="sand2planet.png" alt="Sand to Planet: a sand sculpture that turns into real terrain on Earth or Mars" loading="lazy">
           <span class="badge">● Live</span>
         </a>
         <div class="fbody">
-          <div class="proj-num">02</div>
+          <div class="proj-num">03</div>
           <div class="proj-cat">GIS × Computer Vision × Deep Learning</div>
           <h3 class="proj-title">Sand to Planet</h3>
           <p class="proj-desc">Sculpt a landscape in sand or clay, take one photo, and find where that shape exists on Earth or Mars. A
@@ -393,7 +419,7 @@
           <span class="badge">Orbit misses ~half the big rocks</span>
         </a>
         <div class="fbody">
-          <div class="proj-num">03</div>
+          <div class="proj-num">04</div>
           <div class="proj-cat">Deep Learning × Planetary GIS</div>
           <h3 class="proj-title">Mars Rover Terrain Navigation</h3>
           <p class="proj-desc">What a rover sees on the ground that orbit can't. Curiosity's own navcam images, segmented by a
@@ -414,7 +440,7 @@
           <span class="badge">Only 1 in 3 dead trees stands in full sun</span>
         </a>
         <div class="fbody">
-          <div class="proj-num">04</div>
+          <div class="proj-num">05</div>
           <div class="proj-cat">LiDAR × Forest Ecology</div>
           <h3 class="proj-title">What the Canopy Hides: Standing Deadwood from LiDAR</h3>
           <p class="proj-desc">How much standing deadwood can an airborne laser scan actually see? NEON's field-surveyed live and
@@ -430,7 +456,7 @@
       </article>
 
       <article class="proj-card fade-in">
-        <div class="proj-num">05</div>
+        <div class="proj-num">06</div>
         <div class="proj-cat">Climate · Remote Sensing · Agriculture</div>
         <h3 class="proj-title">AgriRisk: Tolima Drought Monitor</h3>
         <p class="proj-desc">Monthly rainfall anomalies for 47 Colombian municipalities and 58,842 ha of rice from NASA POWER, with
@@ -443,7 +469,7 @@
       </article>
 
       <article class="proj-card fade-in">
-        <div class="proj-num">06</div>
+        <div class="proj-num">07</div>
         <div class="proj-cat">AI · Disaster Management · Philippines</div>
         <h3 class="proj-title">AI Early Warning System for Landslides</h3>
         <p class="proj-desc">As data analysis lead, built a landslide risk prediction system for disaster-prone regions of the
@@ -452,7 +478,7 @@
       </article>
 
       <article class="proj-card fade-in">
-        <div class="proj-num">07</div>
+        <div class="proj-num">08</div>
         <div class="proj-cat">Geospatial · ML · Full-Stack</div>
         <h3 class="proj-title">NYC Accident Risk Intelligence</h3>
         <p class="proj-desc">PostGIS hotspot detection, a severity-risk model and a Mapbox interface with a 24-hour animation, on a
@@ -461,7 +487,7 @@
       </article>
 
       <article class="proj-card fade-in">
-        <div class="proj-num">08</div>
+        <div class="proj-num">09</div>
         <div class="proj-cat">Climate · Remote Sensing · Carbon</div>
         <h3 class="proj-title">Coastal Blue Carbon, Sundarbans</h3>
         <p class="proj-desc">Mangrove mapping and carbon-stock estimates from Sentinel-2 and MODIS in Google Earth Engine, with
@@ -470,7 +496,7 @@
       </article>
 
       <article class="proj-card fade-in">
-        <div class="proj-num">09</div>
+        <div class="proj-num">10</div>
         <div class="proj-cat">Remote Sensing · Earth Engine</div>
         <h3 class="proj-title">Land Cover Change, 2001–2020</h3>
         <p class="proj-desc">Change maps and area statistics from MODIS MCD12Q1 (500 m) across 17 land-cover classes, exported as
@@ -479,7 +505,7 @@
       </article>
 
       <article class="proj-card fade-in">
-        <div class="proj-num">10</div>
+        <div class="proj-num">11</div>
         <div class="proj-cat">Renewable Energy · Spatial Analysis</div>
         <h3 class="proj-title">Solar Suitability Score</h3>
         <p class="proj-desc">Composite suitability index from NDVI, land cover, terrain slope and solar radiation, using MODIS and
@@ -488,7 +514,7 @@
       </article>
 
       <article class="proj-card fade-in">
-        <div class="proj-num">11</div>
+        <div class="proj-num">12</div>
         <div class="proj-cat">GIS · Web App · Logistics</div>
         <h3 class="proj-title">NYC Truck Routing Platform</h3>
         <p class="proj-desc">Truck-specific routes across NYC that respect vehicle dimensions and local rules, with Google Maps
@@ -497,7 +523,7 @@
       </article>
 
       <article class="proj-card fade-in">
-        <div class="proj-num">12</div>
+        <div class="proj-num">13</div>
         <div class="proj-cat">Remote Sensing · LiDAR · DEMs</div>
         <h3 class="proj-title">LiDAR Flight Planning</h3>
         <p class="proj-desc">DEM analysis to set flight altitude and swath width over varied terrain, for more accurate and cheaper
@@ -794,7 +820,10 @@ addEventListener('load', () => document.querySelectorAll('.hero .fade-in').forEa
                 replies: [{ t: 'Yes!', go: 'p1' }, { t: 'Maybe later', go: 'bye' }] },
         p1:   { say: ['Let\'s start with Fallen. It\'s a live globe of satellites and rocket stages falling back to Earth, and how many people live under each one\'s path.', 'It updates itself every few hours, so it\'s different every time you open it.'],
                 link: [{ href: 'https://tilakkumar13.github.io/fallen/', t: 'Open Fallen ↗' }],
-                replies: [{ t: 'Cool, what else?', go: 'p2' }, { t: 'How do I reach him?', to: 'link4' }] },
+                replies: [{ t: 'Cool, what else?', go: 'pf' }, { t: 'How do I reach him?', to: 'link4' }] },
+        pf:   { say: ['Then Felled. Click anywhere in the tropics and it finds forest that was cut down in the last few weeks, straight from satellite alerts.', 'It names the reserve or Indigenous land it happened in, and shows what journalists are reporting there. In its first week it found 368 hectares cleared inside a protected national forest in Brazil.'],
+                link: [{ href: 'https://tilakkumar13.github.io/felled/', t: 'Open Felled ↗' }],
+                replies: [{ t: 'Wow. What else?', go: 'p2' }, { t: 'How do I reach him?', to: 'link4' }] },
         p2:   { say: ['This one\'s my favourite. He took Curiosity\'s own camera views and traced them onto the orbital map of Mars.', 'Turns out a map made from orbit misses about half the big rocks the rover actually saw. There\'s a slider, go play with it.'],
                 link: [{ href: 'https://tilakkumar13.github.io/MarsRoverTerrainNav/', t: 'Try the slider ↗' }],
                 replies: [{ t: 'And what else?', go: 'p3' }, { t: 'How do I reach him?', to: 'link4' }] },
@@ -1417,13 +1446,13 @@ addEventListener('load', () => document.querySelectorAll('.hero .fade-in').forEa
   const say = (html, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = html; out.appendChild(d); out.scrollTop = out.scrollHeight; };
   const link = (href, t) => `<a href="${href}" target="_blank" rel="noopener">${t}</a>`;
   const go = id => { close(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); };
-  const OPEN = { fallen: 'https://tilakkumar13.github.io/fallen/', sand: 'https://tilakkumar13.github.io/sand2planet/', mars: 'https://tilakkumar13.github.io/MarsRoverTerrainNav/',
+  const OPEN = { fallen: 'https://tilakkumar13.github.io/fallen/', felled: 'https://tilakkumar13.github.io/felled/', sand: 'https://tilakkumar13.github.io/sand2planet/', mars: 'https://tilakkumar13.github.io/MarsRoverTerrainNav/',
                  deadwood: 'https://github.com/Tilakkumar13/deadwood-lidar', agririsk: 'https://tilakkumar13.github.io/el-nino-live-monitor/', github: 'https://github.com/Tilakkumar13' };
   const CMDS = {
-    help: () => say('whoami        who is this guy\nls projects   what he has built\nopen &lt;name&gt;   fallen · sand · mars · deadwood · agririsk · github\ncontact       how to reach him\nmusic         what he plays after hours\nsound         turn the ambience on or off\nping          send a ping\npoems         …\nclear · exit'),
+    help: () => say('whoami        who is this guy\nls projects   what he has built\nopen &lt;name&gt;   fallen · felled · sand · mars · deadwood · agririsk · github\ncontact       how to reach him\nmusic         what he plays after hours\nsound         turn the ambience on or off\nping          send a ping\npoems         …\nclear · exit'),
     whoami: () => say('Tilak Kumar S H. Geospatial MSc student (Erasmus Mundus) at IfGI, Münster.\nGIS, remote sensing, computer vision. From Bangalore, by way of Lisbon.'),
-    ls: a => a[0] === 'projects' || !a.length ? say('fallen/   sand-to-planet/   mars-rover/   deadwood-lidar/   agririsk/\nlandslides/   nyc-accidents/   blue-carbon/   land-cover/   solar/   truck-routing/   lidar-flight/\n\ntry: open fallen') : say(`ls: ${a[0]}: no such directory`),
-    open: a => { const u = OPEN[(a[0] || '').toLowerCase()]; if (u) { say('opening ' + link(u, u)); window.open(u, '_blank', 'noopener'); } else say('usage: open fallen | sand | mars | deadwood | agririsk | github'); },
+    ls: a => a[0] === 'projects' || !a.length ? say('fallen/   felled/   sand-to-planet/   mars-rover/   deadwood-lidar/   agririsk/\nlandslides/   nyc-accidents/   blue-carbon/   land-cover/   solar/   truck-routing/   lidar-flight/\n\ntry: open fallen') : say(`ls: ${a[0]}: no such directory`),
+    open: a => { const u = OPEN[(a[0] || '').toLowerCase()]; if (u) { say('opening ' + link(u, u)); window.open(u, '_blank', 'noopener'); } else say('usage: open fallen | felled | sand | mars | deadwood | agririsk | github'); },
     contact: () => say(`email     ${link('mailto:tilakkumar.hvs@gmail.com', 'tilakkumar.hvs@gmail.com')}\nlinkedin  ${link('https://www.linkedin.com/in/tilak-kumar-726201262/', 'Tilak Kumar')}\ngithub    ${link('https://github.com/Tilakkumar13', 'Tilakkumar13')}`),
     music: () => say(`Live-coded techno, made with Strudel: ${link('https://soundcloud.com/tillu-771350959', 'soundcloud ↗')}`),
     sound: () => { const b = document.getElementById('snd'); if (b) { b.click(); say('sound ' + (b.getAttribute('aria-pressed') === 'true' ? 'on' : 'off')); } },
