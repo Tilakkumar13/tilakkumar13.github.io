@@ -328,7 +328,7 @@
 <div class="stats-row">
   <div class="stat-item"><div class="stat-num">69%</div><div class="stat-label">Realistic match rate<br>Sand to Planet (Earth)</div></div>
   <div class="stat-item"><div class="stat-num">10K+</div><div class="stat-label">Satellites tracked live<br>Fallen</div></div>
-  <div class="stat-item"><div class="stat-num">12+</div><div class="stat-label">Projects<br>shipped</div></div>
+  <div class="stat-item"><div class="stat-num">12</div><div class="stat-label">Projects<br>shipped</div></div>
   <div class="stat-item"><div class="stat-num">10</div><div class="stat-label">Certificates · NASA,<br>Esri, EO College</div></div>
 </div>
 
@@ -515,15 +515,6 @@
 
       <article class="proj-card fade-in">
         <div class="proj-num">12</div>
-        <div class="proj-cat">GIS · Web App · Logistics</div>
-        <h3 class="proj-title">NYC Truck Routing Platform</h3>
-        <p class="proj-desc">Truck-specific routes across NYC that respect vehicle dimensions and local rules, with Google Maps
-          guidance and Stripe payments.</p>
-        <div class="proj-tech"><span class="tech-pill">Node.js</span><span class="tech-pill">Express</span><span class="tech-pill">Google Maps API</span></div>
-      </article>
-
-      <article class="proj-card fade-in">
-        <div class="proj-num">13</div>
         <div class="proj-cat">Remote Sensing · LiDAR · DEMs</div>
         <h3 class="proj-title">LiDAR Flight Planning</h3>
         <p class="proj-desc">DEM analysis to set flight altitude and swath width over varied terrain, for more accurate and cheaper
@@ -1420,7 +1411,6 @@ addEventListener('load', () => document.querySelectorAll('.hero .fade-in').forEa
     'Blue Carbon': 'Mangroves of the Sundarbans and the carbon they hold, mapped from orbit.',
     'Land Cover': 'Twenty years of land cover change, 17 classes, 500 m at a time.',
     'Solar': 'Where solar panels make the most sense, scored.',
-    'Truck Routing': 'Truck routes across NYC that respect the size of the truck.',
     'LiDAR Flight': 'Planning LiDAR flights so the scans come out sharper and cheaper.',
   };
   if (matchMedia('(pointer: fine)').matches && !reduce) {
@@ -1452,7 +1442,7 @@ addEventListener('load', () => document.querySelectorAll('.hero .fade-in').forEa
   const CMDS = {
     help: () => say('whoami        who is this guy\nls projects   what he has built\nopen &lt;name&gt;   fallen · felled · sand · mars · deadwood · agririsk · github\ncontact       how to reach him\nmusic         what he plays after hours\nsound         turn the ambience on or off\nping          send a ping\npoems         …\nclear · exit'),
     whoami: () => say('Tilak Kumar S H. Geospatial MSc student (Erasmus Mundus) at IfGI, Münster.\nGIS, remote sensing, computer vision. From Bangalore, by way of Lisbon.'),
-    ls: a => a[0] === 'projects' || !a.length ? say('fallen/   felled/   sand-to-planet/   mars-rover/   deadwood-lidar/   agririsk/\nlandslides/   nyc-accidents/   blue-carbon/   land-cover/   solar/   truck-routing/   lidar-flight/\n\ntry: open fallen') : say(`ls: ${a[0]}: no such directory`),
+    ls: a => a[0] === 'projects' || !a.length ? say('fallen/   felled/   sand-to-planet/   mars-rover/   deadwood-lidar/   agririsk/\nlandslides/   nyc-accidents/   blue-carbon/   land-cover/   solar/   lidar-flight/\n\ntry: open fallen') : say(`ls: ${a[0]}: no such directory`),
     open: a => { const u = OPEN[(a[0] || '').toLowerCase()]; if (u) { say('opening ' + link(u, u)); window.open(u, '_blank', 'noopener'); } else say('usage: open fallen | felled | sand | mars | deadwood | agririsk | github'); },
     contact: () => say(`email     ${link('mailto:tilakkumar.hvs@gmail.com', 'tilakkumar.hvs@gmail.com')}\nlinkedin  ${link('https://www.linkedin.com/in/tilak-kumar-726201262/', 'Tilak Kumar')}\ngithub    ${link('https://github.com/Tilakkumar13', 'Tilakkumar13')}`),
     music: () => say(`Live-coded techno, made with Strudel: ${link('https://soundcloud.com/tillu-771350959', 'soundcloud ↗')}`),
